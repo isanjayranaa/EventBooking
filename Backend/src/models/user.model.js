@@ -15,6 +15,7 @@ const userSchema = new mongoose.Schema({
     password:{
         type:String,
         required:true,
+        select: false
     },
     role:{
         type:String,
@@ -26,3 +27,7 @@ const userSchema = new mongoose.Schema({
         default:false
     }
 })
+
+const userModel = new mongoose.model("user",userSchema);
+
+module.exports = userModel;
