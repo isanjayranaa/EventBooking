@@ -1,6 +1,8 @@
 const { registerUserValidation } = require("../middleware/validate.middleware");
 const userModel = require("../models/user.model");
 const bcrypt = require("bcrypt");
+const { sendOtpEmail } = require("../utils/nodemailer");
+const otpModel = require("../models/otp.model");
 
 const registerUser = async (req,res) =>{
     const {name,email,password} = req.body || {};
@@ -20,7 +22,18 @@ const registerUser = async (req,res) =>{
             name,
             email,
             password:hashpassword
+        });
+
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        console.log(otp);
+
+        await otpModel.create({
+            email:user.email,
+            otp,
+            action:"account_verification"
         })
+
+        await sendOtpEmail(user.email,otp,"account_verification")
 
         return res.status(201).json({
             success:true,
@@ -32,7 +45,7 @@ const registerUser = async (req,res) =>{
                 role:user.role,
                 isVerified:user.isVerified
             }
-        })
+        });
 
     } catch (error) {
         return res.status(500).json({
