@@ -38,14 +38,7 @@ const registerUser = async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            message: "User created successfully",
-            user: {
-                id: user._id,
-                name: user.name,
-                email: user.email,
-                role: user.role,
-                isVerified: user.isVerified
-            }
+            message:"OTP sent to your email. Please verify your account."
         });
 
     } catch (error) {
