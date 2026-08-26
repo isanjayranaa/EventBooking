@@ -41,7 +41,7 @@ const sendOtpEmail = async (email,otp,type)=>{
               </div>
 
               <p style="color: #6b7280; font-size: 13px; line-height: 1.5; margin: 0;">
-                This code will expire in 10 minutes. If you didn't request this, you can safely ignore this email.
+                This code will expire in 5 minutes. If you didn't request this, you can safely ignore this email.
               </p>
             </div>
 
