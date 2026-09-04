@@ -1,13 +1,16 @@
 const express = require("express");
-const {authMiddleware} = require("../middleware/auth.middleware");
+const {authMiddleware, adminMiddleware} = require("../middleware/auth.middleware");
+const { AllEvents, oneEventById, createEvent, updateEvent, deleteEvent } = require("../controllers/events.controller");
 
 const eventRouter = express.Router();
 
 
-eventRouter.get("/",authMiddleware,(req,res)=>{
-    res.json({
-        message:"hi"
-    })
-})
+// GET all events
+eventRouter.get("/",AllEvents)
+eventRouter.get("/:id",oneEventById)
+eventRouter.post("/create-event",authMiddleware,adminMiddleware,createEvent)
+eventRouter.patch("/update-event/:id",authMiddleware,adminMiddleware,updateEvent)
+eventRouter.delete("/delete-event/:id",authMiddleware,adminMiddleware,deleteEvent)
+
 
 module.exports = eventRouter;
