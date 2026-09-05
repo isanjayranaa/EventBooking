@@ -45,7 +45,7 @@ const loginUserValidation = async (req, res) => {
     }
 }
 
-const validateCreateEvent = (req, res) => {
+const validateCreateEvent =async (req, res) => {
     const {
         title,
         description,
@@ -184,8 +184,27 @@ const validateCreateEvent = (req, res) => {
     
 
 };
+
+
+const validateCreateBookingEvent = (req,res)=>{
+     // quantity validation
+    const {quantity} = req.body || {};
+    
+        if(!quantity){
+            return "Quantity is required"
+        }
+
+        if(!Number.isInteger(quantity)){
+            return "Quantity should be Number"
+        }   
+        if(quantity < 1){
+            return "Add atleast 1 quantity"
+        
+        }
+}
 module.exports = {
     registerUserValidation,
     loginUserValidation,
-    validateCreateEvent
+    validateCreateEvent,
+    validateCreateBookingEvent
 }

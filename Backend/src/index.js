@@ -5,6 +5,7 @@ const connectDB = require("./config/db");
 const dotenv = require("dotenv").config();
 const authRoutes = require("./routes/auth")
 const eventRoutes = require("./routes/events");
+const bookingRoutes = require("./routes/booking");
 
 
 const app = express();
@@ -20,6 +21,7 @@ const PORT = process.env.PORT || 5000;
 
 app.use("/api/auth",authRoutes);
 app.use("/api/events",eventRoutes);
+app.use("/api/booking",bookingRoutes);
 
 
 
