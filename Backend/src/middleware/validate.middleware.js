@@ -45,7 +45,7 @@ const loginUserValidation = async (req, res) => {
     }
 }
 
-const validateCreateEvent =async (req, res) => {
+const validateCreateEvent = async (req, res) => {
     const {
         title,
         description,
@@ -54,7 +54,8 @@ const validateCreateEvent =async (req, res) => {
         category,
         totalSeats,
         availableSeats,
-        imageUrl
+        imageUrl,
+        price
     } = req.body || {};
 
     // 1. Check required fields
@@ -66,7 +67,8 @@ const validateCreateEvent =async (req, res) => {
         category === undefined ||
         totalSeats === undefined ||
         availableSeats === undefined ||
-        imageUrl === undefined
+        imageUrl === undefined ||
+        price === undefined
     ) {
         return res.status(400).json({
             success: false,
@@ -80,7 +82,7 @@ const validateCreateEvent =async (req, res) => {
         typeof description !== "string" ||
         typeof location !== "string" ||
         typeof category !== "string" ||
-        typeof imageUrl !== "string" 
+        typeof imageUrl !== "string"
     ) {
         return res.status(400).json({
             success: false,
@@ -101,7 +103,7 @@ const validateCreateEvent =async (req, res) => {
         !cleanDescription ||
         !cleanLocation ||
         !cleanCategory ||
-        !cleanImageUrl 
+        !cleanImageUrl
     ) {
         return res.status(400).json({
             success: false,
@@ -181,26 +183,41 @@ const validateCreateEvent =async (req, res) => {
     }
 
     // 13. Validate image URL
-    
+
+    // price validation
+    if (typeof price !== "number" || !Number.isFinite(price)) {
+        return res.status(400).json({
+            success: false,
+            message: "Price must be a valid number"
+        });
+    }
+
+    if (price < 0) {
+        return res.status(400).json({
+            success: false,
+            message: "Price cannot be negative"
+        });
+    }
+
 
 };
 
 
-const validateCreateBookingEvent = (req,res)=>{
-     // quantity validation
-    const {quantity} = req.body || {};
-    
-        if(!quantity){
-            return "Quantity is required"
-        }
+const validateCreateBookingEvent = (req, res) => {
+    // quantity validation
+    const { quantity } = req.body || {};
 
-        if(!Number.isInteger(quantity)){
-            return "Quantity should be Number"
-        }   
-        if(quantity < 1){
-            return "Add atleast 1 quantity"
-        
-        }
+    if (!quantity) {
+        return "Quantity is required"
+    }
+
+    if (!Number.isInteger(quantity)) {
+        return "Quantity should be Number"
+    }
+    if (quantity < 1) {
+        return "Add atleast 1 quantity"
+
+    }
 }
 module.exports = {
     registerUserValidation,

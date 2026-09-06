@@ -4,7 +4,7 @@ const bookingSchema = new mongoose.Schema(
     {
         userId: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "User",
+            ref: "user",
             required: true
         },
 
@@ -23,7 +23,7 @@ const bookingSchema = new mongoose.Schema(
         paidAmount: {
             type: Number,
             required: true,
-            default:"0"
+            default:0
         },
 
         status: {

@@ -1,45 +1,50 @@
 const mongoose = require("mongoose");
 
 const eventsSchema = new mongoose.Schema({
-    title:{
-        type:String,
-        required:true
+    title: {
+        type: String,
+        required: true
     },
-    description:{
-        type:String,
-        required:true
+    description: {
+        type: String,
+        required: true
     },
-    date:{
-        type:Date,
-        required:true
+    date: {
+        type: Date,
+        required: true
     },
-    location:{
-        type:String, 
-        required:true
+    location: {
+        type: String,
+        required: true
     },
-    category:{
-        type:String,
-        required:true
+    category: {
+        type: String,
+        required: true
     },
-    totalSeats:{
-        type:Number,
-        required:true
+    totalSeats: {
+        type: Number,
+        required: true
     },
-    availableSeats:{
-        type:Number,
-        required:true
+    availableSeats: {
+        type: Number,
+        required: true
     },
-    imageUrl:{
-        type:String,
-        required:true
+    imageUrl: {
+        type: String,
+        required: true
     },
-    createdBy:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"user",
-        required:true
+    price: {
+        type: Number,
+        required: true,
+        min: 0
+    },
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "user",
+        required: true
     }
-},{timestamps:true});
+}, { timestamps: true });
 
-const eventModel = new mongoose.model("event",eventsSchema);
+const eventModel = new mongoose.model("event", eventsSchema);
 
 module.exports = eventModel;

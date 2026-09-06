@@ -71,7 +71,7 @@ const oneEventById = async (req, res) => {
 
 // create event
 const createEvent = async (req, res) => {
-    const { title, description, date, location, category, totalSeats, availableSeats, imageUrl } = req.body || {};
+    const { title, description, date, location, category, totalSeats, availableSeats, imageUrl,price } = req.body || {};
     const {user} = req
 
     try {
@@ -86,6 +86,7 @@ const createEvent = async (req, res) => {
             totalSeats,
             availableSeats,
             imageUrl,
+            price,
             createdBy:user._id
         })
 
@@ -96,7 +97,6 @@ const createEvent = async (req, res) => {
         });
 
     } catch (error) {
-        console.log("err", error)
         res.status(500).json({
             success: false,
             message: "Internal error during Event creation"

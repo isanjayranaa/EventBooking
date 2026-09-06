@@ -23,7 +23,7 @@ const authMiddleware =async (req, res, next) => {
             })
         }
         const user = await userModel.findOne({_id:decode.id});
-        console.log(user)
+        console.log("Auth-",user)
         req.user = user;
         next();
     } catch (error) {
