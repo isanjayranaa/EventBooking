@@ -19,6 +19,7 @@ import AdminEvents from "../pages/AdminEvents";
 import AdminCreateEvent from "../pages/AdminCreateEvent";
 import AdminEditEvent from "../pages/AdminEditEvent";
 import AdminBookings from "../pages/AdminBookings";
+import VerifyRegisterOtp from "../pages/VerifyRegisterOtp";
 
 const AppRoutes = () => {
   return (
@@ -100,6 +101,8 @@ const AppRoutes = () => {
           </AdminRoute>
         }
       />
+
+      <Route path="/verify-otp" element={<VerifyRegisterOtp />} />
 
     </Routes>
   );

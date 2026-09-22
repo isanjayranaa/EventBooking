@@ -2,6 +2,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useState } from "react";
 import { logout } from "../../features/auth/authSlice";
+import toast from "react-hot-toast";
 
 const Navbar = () => {
   const { user, isAuthenticated } = useSelector((state) => state.auth);
@@ -17,6 +18,7 @@ const Navbar = () => {
 
     setProfileOpen(false);
     setMobileMenuOpen(false);
+    toast.success("Logged out successfully")
 
     navigate("/login");
   };

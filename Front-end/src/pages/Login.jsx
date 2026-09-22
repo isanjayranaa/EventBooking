@@ -24,18 +24,35 @@ const Login = () => {
     });
   };
 
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
     e.preventDefault();
 
     const result = await dispatch(login(formData));
-    
 
     if (login.fulfilled.match(result)) {
-       toast.success(result.payload.message || "Login successful!");
-      navigate("/");
-    } if (login.rejected.match(result)) {
-    toast.error(result.payload || "Login failed");
-  }
+        toast.success(result.payload.message || "Login successful!");
+        navigate("/");
+    }
+
+    if (login.rejected.match(result)) {
+        const message = result.payload || "Login failed";
+
+        if (
+            message.toLowerCase().includes("account not verified")
+        ) {
+            toast.error("Your account is not verified. Please verify your email.");
+
+            navigate("/verify-otp", {
+                state: {
+                    email: formData.email,
+                },
+            });
+
+            return;
+        }
+
+        toast.error(message);
+    }
 };
 
   return (

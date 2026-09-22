@@ -146,7 +146,7 @@ const verifyOtp = async (req, res) => {
         if (!otpRecord) {
             return res.status(400).json({
                 success: false,
-                message: "Ivalid OTP or expired OTP"
+                message: "Invalid OTP or expired OTP"
             })
         }
 
