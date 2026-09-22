@@ -94,7 +94,7 @@ const loginUser = async (req, res) => {
         res.cookie("eventAccessToken", token, {
             httpOnly: true,
             secure: process.env.ENVIRONMENT === "development" ? false : true,
-            sameSite: process.env.ENVIRONMENT === "development" ? "lax" : "strict",
+            sameSite: process.env.ENVIRONMENT === "development" ? "lax" : "none",
             maxAge: 7 * 24 * 60 * 60 * 1000,
         })
         .status(200).json({
@@ -159,7 +159,7 @@ const verifyOtp = async (req, res) => {
         res.cookie("eventAccessToken", token, {
             httpOnly: true,
             secure: process.env.ENVIRONMENT === "development" ? false : true,
-            sameSite: process.env.ENVIRONMENT === "development" ? "lax" : "strict",
+            sameSite: process.env.ENVIRONMENT === "development" ? "lax" : "none",
             maxAge: 7 * 24 * 60 * 60 * 1000,
         })
 
@@ -203,7 +203,7 @@ const logout = (req, res) => {
     res.clearCookie("eventAccessToken", {
       httpOnly: true,
       secure: process.env.ENVIRONMENT === "development" ? false : true,
-      sameSite: process.env.ENVIRONMENT === "development" ? "lax" : "strict",
+      sameSite: process.env.ENVIRONMENT === "development" ? "lax" : "none",
     });
 
     res.status(200).json({
