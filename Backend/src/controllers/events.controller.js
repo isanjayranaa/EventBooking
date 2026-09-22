@@ -2,7 +2,6 @@ const { default: mongoose } = require("mongoose");
 const eventModel = require("../models/events.model");
 const { validateCreateEvent } = require("../middleware/validate.middleware");
 const cloud = require("../config/cloudinary");
-const fs = require("fs/promises")
 
 const AllEvents = async (req, res) => {
     try {
@@ -105,13 +104,23 @@ const createEvent = async (req, res) => {
                 message: validator
             });
         }
-        const cloudinaryResponse = await cloud.uploader.upload(
-            req.file.path,
-            {
-                folder: "EventBooking/events",
-                resource_type: "image"
-            }
-        );
+        const cloudinaryResponse = await new Promise((resolve, reject) => {
+            const stream = cloud.uploader.upload_stream(
+                {
+                    folder: "EventBooking/events",
+                    resource_type: "image"
+                },
+                (error, result) => {
+                    if (error) {
+                        reject(error);
+                    } else {
+                        resolve(result);
+                    }
+                }
+            );
+
+            stream.end(req.file.buffer);
+        });
 
         if (!cloudinaryResponse || cloudinaryResponse.error) {
             return res.status(500).json({
@@ -140,7 +149,6 @@ const createEvent = async (req, res) => {
             createdBy: user._id
         })
 
-        await fs.unlink(req.file.path).catch(() => { })
 
         return res.status(200).json({
             success: true,
@@ -312,14 +320,23 @@ const updateEvent = async (req, res) => {
 
         if (req.file) {
 
-            const cloudinaryResponse =
-                await cloud.uploader.upload(
-                    req.file.path,
+            const cloudinaryResponse = await new Promise((resolve, reject) => {
+                const stream = cloud.uploader.upload_stream(
                     {
                         folder: "EventBooking/events",
                         resource_type: "image"
+                    },
+                    (error, result) => {
+                        if (error) {
+                            reject(error);
+                        } else {
+                            resolve(result);
+                        }
                     }
                 );
+
+                stream.end(req.file.buffer);
+            });
 
             if (
                 !cloudinaryResponse ||
@@ -460,7 +477,7 @@ const deleteEvent = async (req, res) => {
         }
 
         //delete cloudinary image
-        if(event.imageUrl?.public_id){
+        if (event.imageUrl?.public_id) {
             await cloud.uploader.destroy(event.imageUrl.public_id)
         }
 
