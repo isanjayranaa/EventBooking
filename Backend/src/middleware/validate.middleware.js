@@ -1,6 +1,6 @@
 const validate = require("validator");
 
-const registerUserValidation = async (req, res) => {
+const registerUserValidation =  (req, res) => {
     try {
         const { name, email, password } = req.body || {};
 
@@ -34,7 +34,7 @@ const registerUserValidation = async (req, res) => {
     }
 }
 
-const loginUserValidation = async (req, res) => {
+const loginUserValidation = (req, res) => {
     const { email, password } = req.body || {};
 
     if (!email || !password) {
@@ -45,18 +45,18 @@ const loginUserValidation = async (req, res) => {
     }
 }
 
-const validateCreateEvent = async (req, res) => {
+const validateCreateEvent = (req) => {
     const {
         title,
         description,
         date,
         location,
-        category,
-        totalSeats,
-        availableSeats,
-        imageUrl,
-        price
+        category
     } = req.body || {};
+
+    const totalSeats = Number(req.body.totalSeats);
+    const availableSeats = Number(req.body.availableSeats);
+    const price = Number(req.body.price)
 
     // 1. Check required fields
     if (
@@ -67,27 +67,20 @@ const validateCreateEvent = async (req, res) => {
         category === undefined ||
         totalSeats === undefined ||
         availableSeats === undefined ||
-        imageUrl === undefined ||
         price === undefined
     ) {
-        return res.status(400).json({
-            success: false,
-            message: "All fields are required"
-        });
+        return "All fields are required"
     }
+
 
     // 2. Validate string fields
     if (
         typeof title !== "string" ||
         typeof description !== "string" ||
         typeof location !== "string" ||
-        typeof category !== "string" ||
-        typeof imageUrl !== "string"
+        typeof category !== "string"
     ) {
-        return res.status(400).json({
-            success: false,
-            message: "Invalid field type"
-        });
+        return "Invalid field type"
     }
 
     // 3. Trim string fields
@@ -95,36 +88,25 @@ const validateCreateEvent = async (req, res) => {
     const cleanDescription = description.trim();
     const cleanLocation = location.trim();
     const cleanCategory = category.trim();
-    const cleanImageUrl = imageUrl.trim();
 
     // 4. Check empty strings
     if (
         !cleanTitle ||
         !cleanDescription ||
         !cleanLocation ||
-        !cleanCategory ||
-        !cleanImageUrl
+        !cleanCategory
     ) {
-        return res.status(400).json({
-            success: false,
-            message: "Fields cannot be empty"
-        });
+        return "input fields cannot be empty"
     }
 
     // 5. Validate title length
     if (cleanTitle.length < 3 || cleanTitle.length > 100) {
-        return res.status(400).json({
-            success: false,
-            message: "Title must be between 3 and 100 characters"
-        });
+        return "Title must be between 3 and 100 characters"
     }
 
     // 6. Validate description length
     if (cleanDescription.length < 10 || cleanDescription.length > 1000) {
-        return res.status(400).json({
-            success: false,
-            message: "Description must be between 10 and 1000 characters"
-        });
+        return "Description must be between 10 and 1000 characters"
     }
 
     // 7. Validate seats
@@ -134,76 +116,49 @@ const validateCreateEvent = async (req, res) => {
         !Number.isInteger(totalSeats) ||
         !Number.isInteger(availableSeats)
     ) {
-        return res.status(400).json({
-            success: false,
-            message: "Total seats and available seats must be integers"
-        });
+        return "Total seats and available seats must be integers"
     }
 
     // 8. Total seats
     if (totalSeats <= 0) {
-        return res.status(400).json({
-            success: false,
-            message: "Total seats must be greater than 0"
-        });
+        return "Total seats must be greater than 0"
     }
 
     // 9. Available seats
     if (availableSeats < 0) {
-        return res.status(400).json({
-            success: false,
-            message: "Available seats cannot be negative"
-        });
+        return "Atleast  seat available"
     }
 
     // 10. Available seats cannot exceed total seats
     if (availableSeats > totalSeats) {
-        return res.status(400).json({
-            success: false,
-            message: "Available seats cannot be greater than total seats"
-        });
+        return "Available seats cannot be greater than total seats"
     }
 
     // 11. Validate date
     const eventDate = new Date(date);
 
     if (Number.isNaN(eventDate.getTime())) {
-        return res.status(400).json({
-            success: false,
-            message: "Invalid event date"
-        });
+        return "Invalid event date"
     }
 
     // 12. Event must be in the future
     if (eventDate <= new Date()) {
-        return res.status(400).json({
-            success: false,
-            message: "Event date must be in the future"
-        });
+        return "Event date must be in the future"
     }
-
-    // 13. Validate image URL
 
     // price validation
     if (typeof price !== "number" || !Number.isFinite(price)) {
-        return res.status(400).json({
-            success: false,
-            message: "Price must be a valid number"
-        });
+        return "Price must be a valid number"
     }
 
     if (price < 0) {
-        return res.status(400).json({
-            success: false,
-            message: "Price cannot be negative"
-        });
+        return "Price cannot be negative"
     }
-
 
 };
 
 
-const validateCreateBookingEvent = (req, res) => {
+const validateCreateBookingEvent = (req) => {
     // quantity validation
     const { quantity } = req.body || {};
 
@@ -216,7 +171,6 @@ const validateCreateBookingEvent = (req, res) => {
     }
     if (quantity < 1) {
         return "Add atleast 1 quantity"
-
     }
 }
 module.exports = {

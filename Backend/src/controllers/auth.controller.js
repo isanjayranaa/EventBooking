@@ -37,7 +37,7 @@ const registerUser = async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            message:"OTP sent to your email. Please verify your account."
+            message: "OTP sent to your email. Please verify your account."
         });
 
     } catch (error) {
@@ -73,6 +73,7 @@ const loginUser = async (req, res) => {
 
         if (!user.isVerified && user.role === "user") {
             const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
             await otpModel.deleteMany({ email, action: "account_verification" });  // old password deleted
 
             await otpModel.create({
@@ -92,12 +93,11 @@ const loginUser = async (req, res) => {
         const token = generateToken(user)
         res.cookie("eventAccessToken", token, {
             httpOnly: true,
-            secure: true,
-            sameSite: "strict",
+            secure: process.env.ENVIRONMENT === "development" ? false : true,
+            sameSite: process.env.ENVIRONMENT === "development" ? "lax" : "strict",
             maxAge: 7 * 24 * 60 * 60 * 1000,
-        });
-
-        res.status(200).json({
+        })
+        .status(200).json({
             success: true,
             message: "login successfully",
             user: {
@@ -116,52 +116,54 @@ const loginUser = async (req, res) => {
     }
 }
 
- const verifyOtp = async (req,res) =>{
-    const {email,otp}=req.body;
+const verifyOtp = async (req, res) => {
+    const { email, otp } = req.body;
     try {
-        if(!email || !otp){
+        if (!email || !otp) {
             return res.status(400).json({
-                success:false,
-                message:"All fields are required"
+                success: false,
+                message: "All fields are required"
             })
         }
-        if(otp.length > 6){
+        if (otp.length > 6) {
             return res.status(400).json({
-               success:false,
-               message:"Enter 6 digit Otp" 
+                success: false,
+                message: "Enter 6 digit Otp"
             });
         }
 
-        const user = await userModel.findOne({email,isVerified:true});
+        const user = await userModel.findOne({ email, isVerified: true });
 
-        if(user){
+        if (user) {
             return res.status(409).json({
-                success:true,
-                message:"Already verified user"
+                success: true,
+                message: "Already verified user"
             })
         }
 
-        const otpRecord = await otpModel.findOne({email,otp,action:"account_verification"})
+        const otpRecord = await otpModel.findOne({ email, otp, action: "account_verification" })
 
-        if(!otpRecord){
+        if (!otpRecord) {
             return res.status(400).json({
-                success:false,
-                message:"Ivalid OTP or expired OTP"
+                success: false,
+                message: "Ivalid OTP or expired OTP"
             })
         }
 
-        const verifiedUser = await userModel.findOneAndUpdate({email},{isVerified:true});
-        await otpModel.deleteMany({email,action:"account_verification"});
-        
+        const verifiedUser = await userModel.findOneAndUpdate({ email }, { isVerified: true },{new:true});
+        await otpModel.deleteMany({ email, action: "account_verification" });
+
         const token = generateToken(verifiedUser)
+
+
         res.cookie("eventAccessToken", token, {
             httpOnly: true,
-            secure: true,
-            sameSite: "strict",
+            secure: process.env.ENVIRONMENT === "development" ? false : true,
+            sameSite: process.env.ENVIRONMENT === "development" ? "lax" : "strict",
             maxAge: 7 * 24 * 60 * 60 * 1000,
-        });
+        })
 
-        res.status(200).json({
+        .status(200).json({
             success: true,
             message: "Account is verified",
             user: {
@@ -171,19 +173,57 @@ const loginUser = async (req, res) => {
                 role: verifiedUser.role,
             }
         });
-        
+
     } catch (error) {
-        console.log(error)
         return res.status(500).json({
-            success:false,
-            message:"Internal Error"
+            success: false,
+            message: "Internal Error"
         })
     }
- }
+}
+
+const profile = async (req,res) => {
+    try {
+        const user = req.user;
+        // await userModel.findOne()
+        res.status(200).json({
+            success:true,
+            user
+        })
+    } catch (error) {
+        res.status(500).json({
+            success:false,
+            message:"Internal error"
+        })
+    }
+}
+
+const logout = (req, res) => {
+  try {
+    res.clearCookie("eventAccessToken", {
+      httpOnly: true,
+      secure: process.env.ENVIRONMENT === "development" ? false : true,
+      sameSite: process.env.ENVIRONMENT === "development" ? "lax" : "strict",
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Logout successful",
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Internal error while logout",
+    });
+  }
+};
 
 
 module.exports = {
     registerUser,
     loginUser,
-    verifyOtp
+    verifyOtp,
+    profile,
+    logout
 }

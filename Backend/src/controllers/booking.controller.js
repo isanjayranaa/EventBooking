@@ -1,7 +1,7 @@
 const { default: mongoose } = require("mongoose");
 const eventModel = require("../models/events.model");
 const otpModel = require("../models/otp.model");
-const { sendOtpEmail, sendBookingEmail } = require("../utils/nodemailer");
+const { sendOtpEmail } = require("../utils/nodemailer");
 const { validateCreateBookingEvent } = require("../middleware/validate.middleware");
 const bookingModel = require("../models/booking.model");
 
@@ -14,6 +14,7 @@ const requestBookingOtp = async (req, res) => {
 
     try {
         const { eventId } = req.params;
+        const { quantity } = req.body || {};
         const user = req.user;
 
         if (!mongoose.Types.ObjectId.isValid(eventId)) {
@@ -21,6 +22,13 @@ const requestBookingOtp = async (req, res) => {
                 success: false,
                 message: "Invalid event id format"
             });
+        }
+
+        if (!quantity) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter seat quantity"
+            })
         }
 
         const objectId = new mongoose.Types.ObjectId(eventId);
@@ -33,7 +41,7 @@ const requestBookingOtp = async (req, res) => {
             });
         }
 
-        const event = await eventModel.findOne(objectId);
+        const event = await eventModel.findById(objectId);
         if (!event) {
             return res.status(404).json({
                 success: false,
@@ -41,14 +49,20 @@ const requestBookingOtp = async (req, res) => {
             })
         }
 
-        const ifBookingExist = await bookingModel.findOne({ userId: user._id, eventId });
-        if (ifBookingExist) {
+        if (quantity > event.availableSeats) {
             return res.status(400).json({
+                success: false,
+                message: "No enough seats available"
+            })
+        }
+
+        const ifBookingExist = await bookingModel.findOne({ userId: user._id, eventId, status: "CONFIRMED" });
+        if (ifBookingExist) {
+            return res.status(409).json({
                 success: false,
                 message: "Event is already booked"
             })
         }
-        console.log("nnn", ifBookingExist)
 
         if (event.availableSeats <= 0) {
             return res.status(400).json({
@@ -81,7 +95,6 @@ const requestBookingOtp = async (req, res) => {
         })
 
     } catch (error) {
-        console.log(error);
         res.status(500).json({
             success: false,
             message: "Internal error"
@@ -141,14 +154,17 @@ const verifyBookingOtp = async (req, res) => {
         // console.log("event booking",event)
 
         // await sendBookingEmail(user.email,user.name,event.title)
-        res.status(200).json({
+        await otpModel.deleteOne({
+            _id: otpExist._id
+        });
+
+        return res.status(200).json({
             success: true,
-            message: "OTP verified"
-        })
+            message: "OTP verified successfully"
+        });
 
 
     } catch (error) {
-        console.log("verifybookingOtp", error)
         res.status(500).json({
             success: false,
             message: "Internal error while verifying OTP"
@@ -187,11 +203,11 @@ const createBooking = async (req, res) => {
         }
 
         //event checking
-        const event = await eventModel.findOne(objectId);
+        const event = await eventModel.findById(objectId);
         if (!event) {
             return res.status(400).json({
                 success: false,
-                message: "Event not fount"
+                message: "Event not found"
             })
         }
 
@@ -203,7 +219,7 @@ const createBooking = async (req, res) => {
             })
         }
 
-        const bookings = await bookingModel.create({
+        const booking = await bookingModel.create({
             userId: user._id,
             eventId,
             quantity,
@@ -212,12 +228,11 @@ const createBooking = async (req, res) => {
 
         res.status(200).json({
             success: true,
-            message: "Proceded to payment",
-            bookings
+            message: "Booking created, Proceded to payment",
+            booking
         })
 
     } catch (error) {
-        console.log("create booking error", error.message)
         res.status(500).json({
             success: false,
             message: "Internal error while Booking"
@@ -232,22 +247,20 @@ const myBookings = async (req, res) => {
 
         const bookings = await bookingModel
             .find({ userId: user._id })
-            .populate("eventId");
+            .populate("eventId",
+                "title date location imageUrl price category"
+            )
+            .sort({
+                createdAt: -1
+            });
 
-        if (bookings.length === 0) {
-            return res.status(200).json({
-                success: true,
-                message: "You have no bookings"
-            })
-        }
 
         res.status(200).json({
             success: true,
-            message: "Your bookings",
+            message: bookings.length ? "Your bookings" : "You have no bookings",
             bookings
         })
     } catch (error) {
-        console.log("voo", error)
         res.status(500).json({
             success: false,
             message: "Error while fetching bookings"
@@ -255,9 +268,161 @@ const myBookings = async (req, res) => {
     }
 }
 
+const bookingById = async (req, res) => {
+    try {
+        const { bookingId } = req.params;
+        const user = req.user;
+        console.log("id", bookingId)
+
+        if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid booking ID"
+            });
+        }
+
+        const objectId = new mongoose.Types.ObjectId(bookingId);
+
+        // Optional: validate the id format (useful for MongoDB ObjectIds)
+        if (!objectId) {
+            return res.status(400).json({
+                success: false,
+                message: "booking id is required"
+            });
+        }
+
+        const booking = await bookingModel
+            .findOne({
+                _id: objectId,
+                userId: user._id
+            })
+            .populate(
+                "eventId",
+                "title date location imageUrl price"
+            )
+
+        if (!booking) {
+            return res.status(404).json({
+                success: false,
+                message: "Booking not found"
+            });
+        }
+
+        res
+            .status(200)
+            .json({
+                success: true,
+                booking
+            })
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Internal error"
+        })
+
+    }
+}
+
+
+
+// Admin ke liye 
+const adminBookings = async (req, res) => {
+    try {
+        const bookings = await bookingModel
+            .find()
+            .populate("userId", "name email")
+            .populate(
+                "eventId",
+                "title date location imageUrl price category"
+            )
+            .sort({
+                createdAt: -1
+            });
+
+        return res.status(200).json({
+            success: true,
+            message: bookings.length
+                ? "All bookings"
+                : "No bookings found",
+            bookings
+        });
+
+    } catch (error) {
+        console.log("ADMIN BOOKINGS ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Error while fetching all bookings"
+        });
+    }
+};
+
+
+const cancelBooking = async (req, res) => {
+    try {
+        const { bookingId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid booking ID"
+            });
+        }
+
+        const booking = await bookingModel.findById(bookingId);
+
+        if (!booking) {
+            return res.status(404).json({
+                success: false,
+                message: "Booking not found"
+            });
+        }
+
+        if (booking.status === "CANCELLED") {
+            return res.status(400).json({
+                success: false,
+                message: "Booking is already cancelled"
+            });
+        }
+
+        // Only confirmed booking has occupied seats
+        if (booking.status === "CONFIRMED") {
+            await eventModel.findByIdAndUpdate(
+                booking.eventId,
+                {
+                    $inc: {
+                        availableSeats: booking.quantity
+                    }
+                }
+            );
+        }
+
+        booking.status = "CANCELLED";
+
+        await booking.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Booking cancelled successfully",
+            booking
+        });
+
+    } catch (error) {
+        console.log("CANCEL BOOKING ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Error while cancelling booking"
+        });
+    }
+};
+
 module.exports = {
     requestBookingOtp,
     verifyBookingOtp,
     createBooking,
-    myBookings
+    myBookings,
+    bookingById,
+    adminBookings,
+    cancelBooking
 }

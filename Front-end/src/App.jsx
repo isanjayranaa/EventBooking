@@ -1,12 +1,17 @@
-import { useState } from 'react'
+import { useEffect } from "react";
+import { useDispatch } from "react-redux";
 
+import { getCurrentUser } from "./features/auth/authSlice";
+import AppRoutes from "./routes/AppRoutes";
 
 function App() {
-  return (
-    <>
+  const dispatch = useDispatch();
 
-    </>
-  )
+  useEffect(() => {
+    dispatch(getCurrentUser());
+  }, [dispatch]);
+
+  return <AppRoutes />;
 }
 
-export default App
+export default App;

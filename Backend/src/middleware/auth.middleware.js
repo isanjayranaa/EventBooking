@@ -4,7 +4,7 @@ require("dotenv").config();
 
 const authMiddleware =async (req, res, next) => {
     const token = req.cookies.eventAccessToken;
-
+    
     if (!token) {
         return res.status(401).json({
             success: false,
@@ -23,7 +23,7 @@ const authMiddleware =async (req, res, next) => {
             })
         }
         const user = await userModel.findOne({_id:decode.id});
-        console.log("Auth-",user)
+ 
         req.user = user;
         next();
     } catch (error) {
